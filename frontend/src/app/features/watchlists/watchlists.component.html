@@ -1,0 +1,95 @@
+@if (error()) {
+  <p class="error-box">{{ error() }}</p>
+}
+
+<div class="grid">
+  <section class="card">
+    <h2>Shopping Watchlists</h2>
+    <p class="subtitle">Track new or refurbished items within your target budget</p>
+
+    <form class="form-row" (ngSubmit)="addWatchlist()">
+      <input class="input" name="itemQuery" [(ngModel)]="itemQuery" placeholder="e.g. iPhone 14 or ThinkPad" required />
+      <select class="select" name="conditionType" [(ngModel)]="conditionType">
+        <option value="refurbished">Refurbished</option>
+        <option value="new">New</option>
+        <option value="any">Any</option>
+      </select>
+      <input class="input" type="number" name="maxPrice" [(ngModel)]="maxPrice" min="1" required />
+      <input class="input" name="currency" [(ngModel)]="currency" placeholder="INR" />
+      <button class="btn" type="submit">Add</button>
+    </form>
+
+    <div class="list">
+      @for (item of watchlists(); track item.id) {
+        <div class="list-row">
+          <div>
+            <strong>{{ item.itemQuery }}</strong>
+            <div class="meta">
+              {{ item.conditionType }} &middot; max {{ item.maxPrice }} {{ item.currency }}
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-secondary" type="button" (click)="toggleWatchlist(item)">
+              {{ item.isActive ? 'Pause' : 'Resume' }}
+            </button>
+            <button class="btn btn-danger" type="button" (click)="removeWatchlist(item.id)">
+              Delete
+            </button>
+          </div>
+        </div>
+      } @empty {
+        <p class="muted">No watchlists yet.</p>
+      }
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Trusted Stores Allowlist</h2>
+    <p class="subtitle">Shopping searches only return links from active trusted domains</p>
+
+    <form class="form-row" (ngSubmit)="addStore()">
+      <input class="input" name="storeName" [(ngModel)]="storeName" placeholder="Store name" required />
+      <input class="input" name="storeDomain" [(ngModel)]="storeDomain" placeholder="amazon.in" required />
+      <input class="input" name="storeCountry" [(ngModel)]="storeCountry" placeholder="IN" />
+      <button class="btn" type="submit">Add Store</button>
+    </form>
+
+    <div class="list">
+      @for (store of stores(); track store.id) {
+        <div class="list-row">
+          <div>
+            <strong>{{ store.name }}</strong>
+            <div class="meta">{{ store.domain }} ({{ store.country }})</div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-secondary" type="button" (click)="toggleStore(store)">
+              {{ store.isActive ? 'Active' : 'Disabled' }}
+            </button>
+            <button class="btn btn-danger" type="button" (click)="removeStore(store.id)">
+              Delete
+            </button>
+          </div>
+        </div>
+      } @empty {
+        <p class="muted">No trusted stores configured.</p>
+      }
+    </div>
+  </section>
+</div>
+
+<section class="card deals-card">
+  <h2>Recent Deal Alerts Sent</h2>
+  <div class="list">
+    @for (deal of deals(); track deal.id) {
+      <div class="list-row">
+        <div>
+          <a [href]="deal.url" target="_blank" rel="noopener noreferrer">{{ deal.title }}</a>
+          <div class="meta">{{ deal.storeDomain }} &middot; {{ deal.price }} {{ deal.currency }}</div>
+        </div>
+        <span class="badge badge-ok">{{ deal.sentAt | date:'short' }}</span>
+      </div>
+    } @empty {
+      <p class="muted">No deal alerts sent yet.</p>
+    }
+  </div>
+</section>

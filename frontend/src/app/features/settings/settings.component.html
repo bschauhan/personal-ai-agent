@@ -1,0 +1,69 @@
+<div class="grid">
+  <section class="card">
+    <h2>Daily Briefing & Learning Preferences</h2>
+    <p class="subtitle">Updates your MySQL settings and reschedules the daily Telegram briefing</p>
+
+    <form class="settings-form" (ngSubmit)="save()">
+      <label>
+        <span>Daily Briefing Time (24h HH:MM)</span>
+        <input class="input" name="briefingTime" [(ngModel)]="briefingTime" placeholder="08:00" required />
+      </label>
+
+      <label>
+        <span>Timezone (IANA)</span>
+        <input class="input" name="timezone" [(ngModel)]="timezone" placeholder="Asia/Kolkata" required />
+      </label>
+
+      <label>
+        <span>News Topics (comma separated)</span>
+        <input class="input" name="newsTopicsText" [(ngModel)]="newsTopicsText" placeholder="AI startups, India tech" required />
+      </label>
+
+      <label>
+        <span>AI Learning Level</span>
+        <select class="select" name="aiLevel" [(ngModel)]="aiLevel">
+          <option value="beginner">Beginner</option>
+          <option value="intermediate">Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
+      </label>
+
+      <button class="btn" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Saving...' : 'Save Preferences' }}
+      </button>
+    </form>
+
+    @if (savedMessage()) {
+      <p class="ok-box">{{ savedMessage() }}</p>
+    }
+    @if (error()) {
+      <p class="error-box">{{ error() }}</p>
+    }
+  </section>
+
+  <section class="card">
+    <div class="log-header">
+      <h2>Recent Agent Activity Logs</h2>
+      <button class="btn btn-secondary" type="button" (click)="loadLogs()">Refresh</button>
+    </div>
+
+    <div class="log-list">
+      @for (log of logs(); track log.id) {
+        <div class="log-row">
+          <div class="log-top">
+            <span class="badge" [class.badge-ok]="log.status === 'success'" [class.badge-err]="log.status !== 'success'">
+              {{ log.triggerType }} &middot; {{ log.status }}
+            </span>
+            <span class="meta">{{ log.createdAt | date:'short' }}</span>
+          </div>
+          <div class="log-prompt">{{ log.prompt }}</div>
+          @if (log.toolsUsed.length) {
+            <div class="meta">Tools: {{ log.toolsUsed.join(', ') }}</div>
+          }
+        </div>
+      } @empty {
+        <p class="meta">No agent logs recorded yet.</p>
+      }
+    </div>
+  </section>
+</div>

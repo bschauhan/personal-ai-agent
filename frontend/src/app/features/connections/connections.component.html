@@ -1,0 +1,71 @@
+@if (error()) {
+  <p class="error-box">{{ error() }}</p>
+}
+
+<div class="grid">
+  <section class="card">
+    <h2>Google Workspace (Gmail, Calendar, Drive)</h2>
+    <p class="subtitle">OAuth tokens are encrypted with AES-256-GCM before saving to MySQL</p>
+
+    @if (google(); as g) {
+      <div class="status-row">
+        <span>OAuth Credentials</span>
+        <span class="badge" [class.badge-ok]="g.configured" [class.badge-warn]="!g.configured">
+          {{ g.configured ? 'Configured' : 'Missing .env keys' }}
+        </span>
+      </div>
+      <div class="status-row">
+        <span>Account Status</span>
+        <span class="badge" [class.badge-ok]="g.connected" [class.badge-warn]="!g.connected">
+          {{ g.connected ? 'Connected' : 'Not Connected' }}
+        </span>
+      </div>
+
+      <div class="btn-row">
+        @if (!g.connected) {
+          <button class="btn" type="button" [disabled]="!g.configured" (click)="connectGoogle()">
+            Connect Google Account
+          </button>
+        } @else {
+          <button class="btn btn-danger" type="button" (click)="disconnectGoogle()">
+            Disconnect Google
+          </button>
+        }
+      </div>
+    } @else {
+      <p class="subtitle">Checking Google connection...</p>
+    }
+  </section>
+
+  <section class="card">
+    <h2>Agent Runtime & Telegram Bot</h2>
+    <p class="subtitle">Live status reported by the Node.js backend</p>
+
+    @if (health(); as h) {
+      <div class="status-row">
+        <span>MySQL Database</span>
+        <span class="badge" [class.badge-ok]="h.mysqlConnected" [class.badge-err]="!h.mysqlConnected">
+          {{ h.mysqlConnected ? 'Connected' : 'Disconnected' }}
+        </span>
+      </div>
+      <div class="status-row">
+        <span>Gemini API Key</span>
+        <span class="badge" [class.badge-ok]="h.geminiConfigured" [class.badge-warn]="!h.geminiConfigured">
+          {{ h.geminiConfigured ? 'Configured' : 'Missing' }}
+        </span>
+      </div>
+      <div class="status-row">
+        <span>Telegram Bot ({{ h.telegramMode }})</span>
+        <span class="badge" [class.badge-ok]="h.telegramConfigured" [class.badge-warn]="!h.telegramConfigured">
+          {{ h.telegramConfigured ? 'Running' : 'Not Configured' }}
+        </span>
+      </div>
+      <div class="status-row">
+        <span>Telegram Owner Lock</span>
+        <span class="badge" [class.badge-ok]="h.telegramOwnerLocked" [class.badge-warn]="!h.telegramOwnerLocked">
+          {{ h.telegramOwnerLocked ? 'Locked to Your ID' : 'Run /start on Telegram' }}
+        </span>
+      </div>
+    }
+  </section>
+</div>

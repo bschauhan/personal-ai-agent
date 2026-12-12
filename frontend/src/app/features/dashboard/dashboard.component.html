@@ -1,0 +1,62 @@
+<div class="grid">
+  <section class="card">
+    <div class="section-header">
+      <div>
+        <h2>Daily Briefings</h2>
+        <p class="subtitle">Google Workspace, custom news, AI learning, and new watchlist deals</p>
+      </div>
+      <button class="btn" (click)="runBriefingNow()" [disabled]="runningBriefing()">
+        {{ runningBriefing() ? 'Generating...' : 'Run Briefing Now' }}
+      </button>
+    </div>
+
+    @if (briefingError()) {
+      <p class="error-box">{{ briefingError() }}</p>
+    }
+
+    @if (loadingBriefings()) {
+      <p class="muted">Loading saved briefings...</p>
+    } @else if (briefings().length === 0) {
+      <p class="muted">No briefings saved yet. Click "Run Briefing Now" to generate today's digest.</p>
+    } @else {
+      <div class="briefing-list">
+        @for (item of briefings(); track item.briefingDate) {
+          <article class="briefing-item">
+            <div class="briefing-meta">
+              <strong>{{ item.briefingDate }}</strong>
+              <span class="badge badge-ok">via {{ item.deliveredVia }}</span>
+            </div>
+            <pre class="briefing-body">{{ item.summaryText }}</pre>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="card chat-card">
+    <h2>Chat with Your Agent</h2>
+    <div class="chat-log">
+      @for (msg of messages(); track $index) {
+        <div class="chat-bubble" [class.user]="msg.role === 'user'">
+          <div class="chat-role">{{ msg.role === 'user' ? 'You' : 'Agent' }}</div>
+          <pre class="chat-text">{{ msg.text }}</pre>
+          @if (msg.toolsUsed?.length) {
+            <div class="tools-used">Tools: {{ msg.toolsUsed?.join(', ') }}</div>
+          }
+        </div>
+      }
+    </div>
+
+    <form class="chat-form" (ngSubmit)="sendChat()">
+      <input
+        class="input"
+        name="chatInput"
+        [(ngModel)]="chatInput"
+        placeholder="Ask for a refurbished phone under 30000 INR or check unread emails..."
+      />
+      <button class="btn" type="submit" [disabled]="sendingChat()">
+        {{ sendingChat() ? 'Thinking...' : 'Send' }}
+      </button>
+    </form>
+  </section>
+</div>
